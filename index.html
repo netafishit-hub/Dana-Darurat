@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celengan 15K — Dana Darurat</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f0d;
+    --surface: #111a15;
+    --surface2: #172010;
+    --border: #1e3024;
+    --green: #22c55e;
+    --green-dim: #16a34a;
+    --green-glow: rgba(34,197,94,0.15);
+    --green-pale: #bbf7d0;
+    --gold: #fbbf24;
+    --gold-dim: #d97706;
+    --text: #e2ffe9;
+    --text-muted: #6b8f74;
+    --red: #f87171;
+    --orange: #fb923c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Floating background orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 400px; height: 400px; background: rgba(34,197,94,0.06); top: -100px; right: -100px; }
+  .orb-2 { width: 300px; height: 300px; background: rgba(251,191,36,0.04); bottom: 100px; left: -80px; }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.6s ease both;
+  }
+  .header .label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 8vw, 42px);
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--green-pale) 0%, var(--green) 60%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Coin jar visual */
+  .jar-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .jar {
+    position: relative;
+    width: 110px;
+    height: 140px;
+  }
+  .jar-body {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 120px;
+    border: 2px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 28px 28px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .jar-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    background: linear-gradient(180deg, rgba(34,197,94,0.5) 0%, rgba(34,197,94,0.8) 100%);
+    transition: height 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    border-radius: 0 0 26px 26px;
+  }
+  .jar-fill::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 0; right: 0;
+    height: 12px;
+    background: rgba(34,197,94,0.4);
+    border-radius: 50%;
+    filter: blur(4px);
+  }
+  .jar-shine {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    width: 14px;
+    height: 50px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+    border-radius: 10px;
+    z-index: 2;
+  }
+  .jar-neck {
+    position: absolute;
+    top: 12px;
+    left: 18px;
+    right: 18px;
+    height: 28px;
+    border: 2px solid var(--border);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    background: var(--surface);
+  }
+  .jar-cap {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 10px;
+    height: 16px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+  }
+  .jar-pct {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--green-pale);
+    z-index: 3;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    pointer-events: none;
+  }
+
+  /* Coin animation */
+  @keyframes coinFall {
+    0% { opacity: 1; transform: translateX(-50%) translateY(-50px) rotateY(0deg); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(-50%) translateY(110px) rotateY(720deg) scale(0.6); }
+  }
+  .coin-anim {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    background: radial-gradient(circle at 35% 35%, var(--gold), var(--gold-dim));
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15);
+    animation: coinFall 0.7s ease-in forwards;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .coin-anim::after {
+    content: '₫';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: rgba(0,0,0,0.5);
+    font-weight: bold;
+  }
+
+  /* Stats ring */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green-dim), transparent);
+  }
+  .stat-card .s-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .stat-card .s-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--green);
+  }
+  .stat-card .s-value.gold { color: var(--gold); }
+  .stat-card .s-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.7s 0.25s ease both;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .progress-meta span:first-child { color: var(--text); font-size: 12px; }
+  .bar-track {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    border-radius: 100px;
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0; bottom: 0;
+    width: 20px;
+    background: rgba(255,255,255,0.3);
+    filter: blur(4px);
+    border-radius: 100px;
+  }
+  .milestones {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  .milestones span.hit { color: var(--green); }
+
+  /* Input section */
+  .input-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .input-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .preset-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .preset-btn:hover {
+    border-color: var(--green-dim);
+    color: var(--green);
+    background: var(--green-glow);
+  }
+  .preset-btn.active {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-glow);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .amount-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .amount-wrap .prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .amount-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px 12px 36px;
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  .amount-input::-webkit-inner-spin-button,
+  .amount-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .amount-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--green-glow);
+  }
+
+  .add-btn {
+    background: linear-gradient(135deg, var(--green-dim), var(--green));
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #052e16;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba(34,197,94,0.25);
+  }
+  .add-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(34,197,94,0.4);
+  }
+  .add-btn:active { transform: translateY(0); }
+
+  /* History */
+  .history-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.7s 0.35s ease both;
+  }
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .history-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .clear-btn {
+    background: none;
+    border: 1px solid #2d1a1a;
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #6b3a3a;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+    animation: slideIn 0.3s ease both;
+  }
+  .history-item:hover { border-color: var(--border); }
+  .history-item .hi-left { display: flex; align-items: center; gap: 10px; }
+  .hi-icon {
+    width: 28px; height: 28px;
+    background: var(--green-glow);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .hi-info .hi-note {
+    font-size: 11px;
+    color: var(--text);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hi-info .hi-date {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+  .hi-amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--green);
+  }
+  .hi-amount.negative { color: var(--red); }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+  .empty-state .emoji { font-size: 28px; display: block; margin-bottom: 8px; }
+
+  /* Note input */
+  .note-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    outline: none;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .note-input:focus {
+    border-color: var(--green-dim);
+    color: var(--text);
+  }
+  .note-input::placeholder { color: var(--text-muted); opacity: 0.5; }
+
+  /* Withdraw btn */
+  .withdraw-btn {
+    background: none;
+    border: 1px solid #2d1a1a;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #6b3a3a;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .withdraw-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: rgba(248,113,113,0.08);
+  }
+
+  /* Goal complete */
+  .goal-badge {
+    background: linear-gradient(135deg, #052e16, #0f3d1e);
+    border: 1px solid var(--green);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    animation: pulse 2s infinite;
+  }
+  .goal-badge.show { display: flex; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+  }
+  .goal-badge .gb-icon { font-size: 28px; }
+  .goal-badge .gb-text h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--green);
+  }
+  .goal-badge .gb-text p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 999;
+    animation: confettiFall var(--dur, 1.5s) ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(var(--rot, 720deg)); opacity: 0; }
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    opacity: 0.5;
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="container">
+
+  <header class="header">
+    <div class="label">✦ Dana Darurat Digital ✦</div>
+    <h1>CELENGAN<br>15 RIBU</h1>
+    <p>Nabung dikit-dikit, lama-lama jadi bukit 💸</p>
+  </header>
+
+  <div class="goal-badge" id="goalBadge">
+    <div class="gb-icon">🏆</div>
+    <div class="gb-text">
+      <h3>TARGET TERCAPAI!</h3>
+      <p>Kamu udah kumpulin Rp 15.000 atau lebih. Mantap!</p>
+    </div>
+  </div>
+
+  <!-- Jar visual -->
+  <div class="jar-wrap">
+    <div class="jar" id="jarEl">
+      <div class="jar-cap"></div>
+      <div class="jar-neck"></div>
+      <div class="jar-body">
+        <div class="jar-fill" id="jarFill" style="height:0%"></div>
+        <div class="jar-shine"></div>
+      </div>
+      <div class="jar-pct" id="jarPct">0%</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="s-label">Terkumpul</div>
+      <div class="s-value" id="totalDisplay">Rp 0</div>
+      <div class="s-sub">dari Rp 15.000</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-label">Sisa Target</div>
+      <div class="s-value gold" id="sisaDisplay">Rp 15.000</div>
+      <div class="s-sub" id="sisaSub">Ayo mulai nabung!</div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="pctText">0% tercapai</span>
+      <span id="entryCount">0 nabungan</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="barFill" style="width:0%"></div>
+    </div>
+    <div class="milestones">
+      <span id="ms25">25%</span>
+      <span id="ms50">50%</span>
+      <span id="ms75">75%</span>
+      <span id="ms100">100%</span>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-card">
+    <h2>Tambah Nabungan</h2>
+    <div class="preset-row" id="presetRow">
+      <button class="preset-btn" data-val="1000">1K</button>
+      <button class="preset-btn" data-val="2000">2K</button>
+      <button class="preset-btn" data-val="5000">5K</button>
+      <button class="preset-btn" data-val="10000">10K</button>
+      <button class="preset-btn" data-val="15000">15K</button>
+    </div>
+    <input class="note-input" id="noteInput" type="text" placeholder="Catatan (opsional)... mis: dari kembalian jajan" maxlength="50">
+    <div class="input-row">
+      <div class="amount-wrap">
+        <span class="prefix">Rp</span>
+        <input class="amount-input" id="amountInput" type="number" placeholder="0" min="1" max="100000">
+      </div>
+      <button class="add-btn" id="addBtn">+ Nabung</button>
+      <button class="withdraw-btn" id="withdrawBtn">- Ambil</button>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-card">
+    <div class="history-header">
+      <h2>Riwayat</h2>
+      <button class="clear-btn" id="clearBtn">Reset Semua</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty-state">
+        <span class="emoji">🪙</span>
+        Belum ada catatan nabung.<br>Yuk mulai dari sekarang!
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note">Data tersimpan otomatis di browser ini • Tidak akan hilang walau ditutup</p>
+
+</div>
+
+<script>
+  const GOAL = 15000;
+  const KEY = 'celengan15k_v2';
+
+  let state = { total: 0, entries: [] };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch(e) {}
+  }
+
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }
+
+  function fmt(n) {
+    return 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+  }
+
+  function fmtDate(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 60000) return 'baru saja';
+    if (diff < 3600000) return Math.floor(diff/60000) + ' menit lalu';
+    if (diff < 86400000) return Math.floor(diff/3600000) + ' jam lalu';
+    return d.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+  }
+
+  function render() {
+    const pct = Math.min((state.total / GOAL) * 100, 100);
+    const sisa = Math.max(GOAL - state.total, 0);
+
+    // Jar
+    document.getElementById('jarFill').style.height = pct + '%';
+    document.getElementById('jarPct').textContent = Math.round(pct) + '%';
+
+    // Stats
+    document.getElementById('totalDisplay').textContent = fmt(state.total);
+    document.getElementById('sisaDisplay').textContent = fmt(sisa);
+    const sisaSub = sisa <= 0 ? '🎉 Target tercapai!' : (sisa < 3000 ? 'Hampir sampai!' : 'Terus semangat!');
+    document.getElementById('sisaSub').textContent = sisaSub;
+
+    // Bar
+    document.getElementById('barFill').style.width = pct + '%';
+    document.getElementById('pctText').textContent = Math.round(pct) + '% tercapai';
+    document.getElementById('entryCount').textContent = state.entries.length + ' nabungan';
+
+    // Milestones
+    ['25','50','75','100'].forEach(m => {
+      const el = document.getElementById('ms'+m);
+      if (pct >= parseInt(m)) el.classList.add('hit');
+      else el.classList.remove('hit');
+    });
+
+    // Goal badge
+    const badge = document.getElementById('goalBadge');
+    if (state.total >= GOAL) badge.classList.add('show');
+    else badge.classList.remove('show');
+
+    // History
+    const list = document.getElementById('historyList');
+    if (state.entries.length === 0) {
+      list.innerHTML = `<div class="empty-state"><span class="emoji">🪙</span>Belum ada catatan nabung.<br>Yuk mulai dari sekarang!</div>`;
+    } else {
+      const reversed = [...state.entries].reverse();
+      list.innerHTML = reversed.map(e => `
+        <div class="history-item">
+          <div class="hi-left">
+            <div class="hi-icon">${e.amount > 0 ? '🪙' : '💸'}</div>
+            <div class="hi-info">
+              <div class="hi-note">${e.note || (e.amount > 0 ? 'Nabung' : 'Ambil dana')}</div>
+              <div class="hi-date">${fmtDate(e.ts)}</div>
+            </div>
+          </div>
+          <div class="hi-amount ${e.amount < 0 ? 'negative' : ''}">${e.amount > 0 ? '+' : ''}${fmt(e.amount)}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function spawnCoin() {
+    const jar = document.getElementById('jarEl');
+    const rect = jar.getBoundingClientRect();
+    const coin = document.createElement('div');
+    coin.className = 'coin-anim';
+    coin.style.left = (rect.left + rect.width/2) + 'px';
+    coin.style.top = (rect.top - 10) + 'px';
+    coin.style.position = 'fixed';
+    document.body.appendChild(coin);
+    setTimeout(() => coin.remove(), 800);
+  }
+
+  function spawnConfetti() {
+    const colors = ['#22c55e','#fbbf24','#bbf7d0','#16a34a','#fff','#a3e635'];
+    for (let i = 0; i < 30; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left: ${20 + Math.random()*60}%;
+        top: 0;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        --dur: ${0.8 + Math.random()*1.2}s;
+        --rot: ${Math.random()>0.5?'':'-'}${360+Math.random()*360}deg;
+        animation-delay: ${Math.random()*0.4}s;
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 2500);
+    }
+  }
+
+  function addAmount(sign) {
+    const raw = parseFloat(document.getElementById('amountInput').value);
+    if (!raw || raw <= 0) {
+      document.getElementById('amountInput').focus();
+      document.getElementById('amountInput').style.borderColor = 'var(--red)';
+      setTimeout(() => document.getElementById('amountInput').style.borderColor = '', 1000);
+      return;
+    }
+    const amount = Math.round(raw) * sign;
+    const note = document.getElementById('noteInput').value.trim();
+
+    if (sign === -1 && Math.abs(amount) > state.total) {
+      alert('Saldo tidak cukup!');
+      return;
+    }
+
+    const wasBelow = state.total < GOAL;
+    state.total += amount;
+    state.entries.push({ amount, note, ts: Date.now() });
+    save();
+
+    if (sign === 1) {
+      spawnCoin();
+      if (wasBelow && state.total >= GOAL) {
+        setTimeout(spawnConfetti, 300);
+      }
+    }
+
+    document.getElementById('amountInput').value = '';
+    document.getElementById('noteInput').value = '';
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    render();
+  }
+
+  // Preset buttons
+  document.getElementById('presetRow').addEventListener('click', e => {
+    if (!e.target.matches('.preset-btn')) return;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    document.getElementById('amountInput').value = e.target.dataset.val;
+  });
+
+  document.getElementById('addBtn').addEventListener('click', () => addAmount(1));
+  document.getElementById('withdrawBtn').addEventListener('click', () => addAmount(-1));
+
+  document.getElementById('amountInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addAmount(1);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (confirm('Reset semua data nabungan? Ini tidak bisa dibatalkan.')) {
+      state = { total: 0, entries: [] };
+      save();
+      render();
+    }
+  });
+
+  // Init
+  load();
+  render();
+</script>
+</body>
+</html>
